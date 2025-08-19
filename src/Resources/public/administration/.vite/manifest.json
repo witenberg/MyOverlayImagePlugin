@@ -1,0 +1,11 @@
+{
+  "main.js": {
+    "file": "assets/my-overlay-image-plugin-Z3EAxsil.js",
+    "name": "my-overlay-image-plugin",
+    "src": "main.js",
+    "isEntry": true,
+    "css": [
+      "assets/my-overlay-image-plugin-DECdDBON.css"
+    ]
+  }
+}

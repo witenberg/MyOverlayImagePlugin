@@ -1,0 +1,25 @@
+{
+  "base": "/bundles/myoverlayimageplugin/administration/",
+  "entryPoints": {
+    "my-overlay-image-plugin": {
+      "css": [
+        "/bundles/myoverlayimageplugin/administration/assets/my-overlay-image-plugin-DECdDBON.css"
+      ],
+      "dynamic": [],
+      "js": [
+        "/bundles/myoverlayimageplugin/administration/assets/my-overlay-image-plugin-Z3EAxsil.js"
+      ],
+      "legacy": false,
+      "preload": []
+    }
+  },
+  "legacy": false,
+  "metadatas": {},
+  "version": [
+    "7.1.0",
+    7,
+    1,
+    0
+  ],
+  "viteServer": null
+}
