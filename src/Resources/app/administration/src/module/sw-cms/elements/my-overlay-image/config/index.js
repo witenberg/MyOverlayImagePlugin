@@ -17,17 +17,11 @@ try {
                             :value="element.config.overlayPosition.value"
                             @update:value="onOverlayPositionInput"
                         />
-                        <div class="safe-text-editor-wrapper">
-                            <sw-text-editor
-                                ref="overlayTextEditor"
-                                label="Tekst overlay"
-                                :value="safeOverlayTextValue"
-                                @update:value="onOverlayTextInput"
-                                @input="onTextEditorInput"
-                                @focus="onTextEditorFocus"
-                                @blur="onTextEditorBlur"
-                            />
-                        </div>
+                        <sw-text-editor
+                            label="Tekst overlay"
+                            :value="element.config.overlayText.value || ''"
+                            @update:value="onOverlayTextInput"
+                        />
                         <sw-entity-single-select
                             label="Kategoria (przycisk)"
                             entity="category"
@@ -76,20 +70,7 @@ try {
                 ]
             };
         },
-        computed: {
-            safeOverlayTextValue() {
-                const value = this.element?.config?.overlayText?.value;
-                // Sprawdź czy to jest poprawny string, nie null, undefined
-                if (typeof value !== 'string' || value === null || value === undefined) {
-                    return '';
-                }
-                // Jeśli to pusty string, zwróć pusty string
-                if (value.trim() === '') {
-                    return '';
-                }
-                return value;
-            }
-        },
+
         created() {
             this.initConfig();
             // Debug - sprawdź co mamy w overlayText
@@ -97,10 +78,6 @@ try {
         },
         mounted() {
             this.validateElement();
-            // Wyczyść potencjalne problemy z Selection API na starcie
-            this.$nextTick(() => {
-                this.clearSelectionErrors();
-            });
         },
         watch: {
             element: {
@@ -182,47 +159,25 @@ try {
             },
             onOverlayTextInput(value) {
                 console.log('[MyOverlayImage] onOverlayTextInput called with:', value);
+                
+                // Proste zabezpieczenie przed Selection API błędami
+                // Jeśli wartość zawiera problematyczne HTML, spróbuj wyczyścić Selection API
+                if (typeof value === 'string' && value.includes('<font color=')) {
+                    console.log('[MyOverlayImage] Problematic HTML detected, clearing selection');
+                    try {
+                        if (window.getSelection) {
+                            const selection = window.getSelection();
+                            if (selection && selection.rangeCount > 0) {
+                                selection.removeAllRanges();
+                            }
+                        }
+                    } catch (error) {
+                        console.log('[MyOverlayImage] Selection clear error (harmless):', error);
+                    }
+                }
+                
                 this.element.config.overlayText.value = value || '';
                 this.emitElementUpdate();
-            },
-            onTextEditorInput(value) {
-                // Dodatkowa obsługa dla @input event
-                console.log('[MyOverlayImage] onTextEditorInput called with:', value);
-                this.safelyUpdateTextEditor(value);
-            },
-            onTextEditorFocus() {
-                console.log('[MyOverlayImage] Text editor focused');
-                this.clearSelectionErrors();
-            },
-            onTextEditorBlur() {
-                console.log('[MyOverlayImage] Text editor blurred');
-                this.clearSelectionErrors();
-            },
-            safelyUpdateTextEditor(value) {
-                try {
-                    // Bezpieczna aktualizacja z obsługą Selection API errors
-                    this.element.config.overlayText.value = value || '';
-                    this.emitElementUpdate();
-                } catch (error) {
-                    console.error('[MyOverlayImage] Error in safelyUpdateTextEditor:', error);
-                    // Fallback - resetuj do pustego stringa
-                    this.element.config.overlayText.value = '';
-                    this.emitElementUpdate();
-                }
-            },
-            clearSelectionErrors() {
-                // Wyczyść potencjalne problemy z Selection API
-                try {
-                    if (window.getSelection) {
-                        const selection = window.getSelection();
-                        if (selection && selection.rangeCount > 0) {
-                            // Usuń wszystkie zaznaczenia, które mogą powodować problemy
-                            selection.removeAllRanges();
-                        }
-                    }
-                } catch (error) {
-                    console.log('[MyOverlayImage] Selection clear error (harmless):', error);
-                }
             },
             onButtonTextInput(value) {
                 this.element.config.buttonText.value = value;
